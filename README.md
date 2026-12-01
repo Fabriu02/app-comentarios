@@ -1,4 +1,4 @@
-#App de Comentarios
+# App de Comentarios
 
 Proyecto cliente-servidor para publicar, listar y responder comentarios sobre artículos o blogs, con spoilers, reportes comunitarios y moderación por borrado lógico.
 
