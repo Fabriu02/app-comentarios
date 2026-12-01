@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App de Comentarios</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="app-header">
+      <h1>App de Comentarios</h1>
+    </header>
+
+    <!-- Módulo de comentarios (F-COM-001 / F-COM-003) -->
+    <section class="comment-form" aria-labelledby="titulo-nuevo-comentario">
+      <h2 id="titulo-nuevo-comentario">Nuevo comentario</h2>
+      <form id="commentForm" action="api/comments.php" method="post">
+        <div class="form-group">
+          <label for="author">Autor (opcional)</label>
+          <input type="text" id="author" name="author" maxlength="100" placeholder="Anónimo">
+        </div>
+
+        <div class="form-group">
+          <label for="content">Contenido</label>
+          <textarea id="content" name="content" rows="4" maxlength="500" required></textarea>
+        </div>
+
+        <div class="form-group form-check">
+          <input type="checkbox" id="isSpoiler" name="is_spoiler">
+          <label for="isSpoiler">Marcar como spoiler</label>
+        </div>
+
+        <button type="submit" class="btn-primary">Publicar</button>
+      </form>
+    </section>
+
+    <!-- Módulo de consulta y orden (F-COM-002) -->
+    <section class="comments-list" aria-labelledby="titulo-comentarios">
+      <h2 id="titulo-comentarios">Comentarios</h2>
+      <div id="commentsContainer" class="comments-container" data-endpoint="api/query.php"></div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

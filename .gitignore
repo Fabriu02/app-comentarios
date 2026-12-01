@@ -1,0 +1,25 @@
+# Entorno y secretos (nunca versionar credenciales)
+.env
+.env.*
+!.env.example
+
+# Archivos temporales y de trabajo local
+scratch/
+*.log
+*.tmp
+
+# Material de lectura descargado localmente (no forma parte de la app)
+lectura_completa.html
+quicomd.html
+src/actividad.html
+src/lectura.html
+
+# Dependencias y cachés locales (si se instalan)
+vendor/
+node_modules/
+
+# Sistema operativo e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
