@@ -1,8 +1,10 @@
-# 💬 App de Comentarios
+#App de Comentarios
 
 Proyecto cliente-servidor para publicar, listar y responder comentarios sobre artículos o blogs, con spoilers, reportes comunitarios y moderación por borrado lógico.
 
-> **Alumno:** Fabricio García Carbone · **Trayecto:** Arquitectos de Orquestación e Ingeniería IA · **Herramienta:** OpenCode
+> **Alumno:** Fabricio García Carbone ·
+> **Trayecto:** Arquitectos de Orquestación e Ingeniería IA ·
+> **Herramienta:** OpenCode
 
 ## Spec ancla y diseño
 
