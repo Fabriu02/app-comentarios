@@ -1,0 +1,6 @@
+# Protección de controles críticos (Semana 11)
+# Un control que el agente puede modificar sin revisión humana no es un control.
+/.github/workflows/ @Fabriu02
+/AGENTS.md @Fabriu02
+/console/moderate.php @Fabriu02
+/sql/schema.sql @Fabriu02
