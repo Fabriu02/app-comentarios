@@ -76,7 +76,7 @@ jobs:
 
       - name: Chequeo estático PHP (sin SQLi directo en api/ y moderación solo CLI)
         run: |
-          if grep -rnE '->(query|exec)\s*\([^)]*\$_(GET|POST|REQUEST)' api/; then
+          if grep -rnE -e '->(query|exec)[[:space:]]*\([^)]*\$_(GET|POST|REQUEST)' api/; then
             echo "::error::Posible inyección SQL detectada en api/ (usar sentencias preparadas PDO)"
             exit 1
           fi
