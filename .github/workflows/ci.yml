@@ -1,0 +1,138 @@
+name: CI y Seguridad — App de Comentarios
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # Auditoría semanal automática (lunes 06:00 UTC)
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Calidad, Tests y Cobertura SDD
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: testpass
+          MYSQL_DATABASE: app_comentarios
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ptestpass"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo, pdo_mysql, mbstring
+
+      - name: Configurar Node.js 20 (validación JS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Lint PHP (código activo y tests)
+        run: |
+          for f in config.php api/*.php console/*.php tests/*.php; do
+            php -l "$f"
+          done
+
+      - name: Lint JavaScript (frontend activo)
+        run: node --check js/app.js
+
+      - name: Cargar esquema MySQL (sql/schema.sql)
+        run: mysql -h 127.0.0.1 -P 3306 -u root -ptestpass < sql/schema.sql
+
+      - name: Ejecutar suite de pruebas automáticas
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: app_comentarios
+          DB_USER: root
+          DB_PASS: testpass
+        run: php tests/test_suite.php
+
+      - name: Verificar cobertura del spec (SDD)
+        run: |
+          missing=0
+          for id in $(grep -oE "RN-[0-9]+" specs/001-publicar-comentarios/requirements.md | sort -u); do
+            if ! grep -rq "$id" tests/; then
+              echo "::error::Falta test que cite el requisito $id en tests/"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Chequeo estático PHP (sin SQLi directo en api/ y moderación solo CLI)
+        run: |
+          if grep -rnE '->(query|exec)\s*\([^)]*\$_(GET|POST|REQUEST)' api/; then
+            echo "::error::Posible inyección SQL detectada en api/ (usar sentencias preparadas PDO)"
+            exit 1
+          fi
+          if ! grep -q "php_sapi_name()" console/moderate.php; then
+            echo "::error::console/moderate.php debe verificar php_sapi_name() === 'cli' (D-03)"
+            exit 1
+          fi
+
+  codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@v3
+
+  secrets:
+    name: Escaneo de secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    name: Revisión de dependencias (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  deploy-staging:
+    name: Despliegue a Staging
+    needs: [quality, codeql, secrets]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Despliegue a staging verificado con todos los gates en verde."
+
+  deploy-production:
+    name: Despliegue a Producción (Approval Gate)
+    needs: deploy-staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Despliegue a producción aprobado por revisor humano."

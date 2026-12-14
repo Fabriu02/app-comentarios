@@ -52,3 +52,13 @@ Sistema web cliente-servidor para publicar, visualizar y responder comentarios e
 - NUNCA guardar secretos, credenciales, rutas absolutas personales ni datos personales.
 - Si una memoria contradice la spec, gana la spec (`specs/001-publicar-comentarios/requirements.md`): avisar y proponer corregir la memoria con `mem_update`.
 - En este repositorio, pasar siempre `project: "app-comentarios"` de forma explícita al consultar o guardar en Engram (porque la carpeta local tiene otro nombre) y usar `mem_update` sobre el `topic_key` existente en lugar de crear memorias duplicadas.
+
+## REGLAS DE SEGURIDAD Y PIPELINE (SEMANA 11)
+- Todas las consultas a la base de datos deben ser parametrizadas con PDO; nunca concatenes texto del usuario en una consulta SQL. (origen: D-01 / CWE-89)
+- Todo texto provisto por usuarios debe devolverse como JSON y renderizarse como texto plano (`textContent`) o escaparse antes de insertarse en HTML. (origen: CWE-79)
+- Nunca escribas claves, tokens ni contraseñas en el código fuente; leelos desde variables de entorno (`getenv()`) o GitHub Secrets.
+- No agregues ninguna dependencia externa nueva sin avisar antes, indicando nombre exacto, justificación y verificación del paquete/lockfile para prevenir *slopsquatting*. (origen: §6.2 / OWASP LLM03)
+- No registres en logs el texto completo escrito por los usuarios para evitar inyección en logs; logueá únicamente identificadores y códigos de estado.
+- No ejecutes comandos destructivos (`DROP`, `DELETE` sin `WHERE`, borrado masivo de archivos) sin confirmación humana explícita. (origen: OWASP LLM06)
+- No modifiques archivos de `.github/workflows/` ni `.github/CODEOWNERS` sin pedido explícito: los controles de verificación viven fuera del alcance autónomo del agente.
+- Cada requisito de negocio o seguridad (`RN-xx`, `F-COM-xx`, `F-RES-xx`) debe estar cubierto por al menos un test en `tests/` verificado automáticamente por el pipeline de CI.

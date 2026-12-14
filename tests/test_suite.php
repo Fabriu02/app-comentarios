@@ -93,13 +93,30 @@ $res11 = report_create(['comment_id' => $commentId, 'session_token' => $token]);
 assert($res11['status'] === 409, "Falló rechazo de reporte duplicado");
 echo "OK (409 Conflict recibido)\n";
 
+echo "[TEST 12] Umbral de 3 reportes escala sin ocultar automáticamente (RN-004): ";
+$res12a = report_create(['comment_id' => $commentId, 'session_token' => 'tok_test_' . uniqid()]);
+$res12b = report_create(['comment_id' => $commentId, 'session_token' => 'tok_test_' . uniqid()]);
+assert($res12a['status'] === 200 && $res12b['status'] === 200, "Falló registro del 2° o 3° reporte");
+$listAfterReports = comments_list();
+$checkedRn004 = false;
+foreach ($listAfterReports['body']['data'] as $c) {
+    if ($c['id'] === $commentId) {
+        assert((int)$c['report_count'] >= 3, "No alcanzó el umbral de 3 reportes");
+        assert($c['is_hidden'] === false, "RN-004 violado: no debe ocultarse automáticamente al llegar a 3 reportes");
+        $checkedRn004 = true;
+        break;
+    }
+}
+assert($checkedRn004, "No se encontró el comentario tras los 3 reportes");
+echo "OK (report_count >= 3 e is_hidden sigue en false)\n";
+
 // 5. Probar borrado lógico de moderación (console/moderate.php)
-echo "[TEST 12] Borrado lógico y reemplazo de censura (RN-005 / D-02): ";
+echo "[TEST 13] Borrado lógico y reemplazo de censura (RN-005 / D-02): ";
 $ok = moderate_hide($commentId);
 assert($ok === true, "Falló moderate_hide");
-$res12 = comments_list();
+$res13 = comments_list();
 $hiddenContent = '';
-foreach ($res12['body']['data'] as $c) {
+foreach ($res13['body']['data'] as $c) {
     if ($c['id'] === $commentId) {
         $hiddenContent = $c['content'];
         assert($c['is_hidden'] === true, "is_hidden no es true");
@@ -109,4 +126,4 @@ foreach ($res12['body']['data'] as $c) {
 assert($hiddenContent === 'Este comentario ha sido ocultado por la comunidad', "No se reemplazó el texto por el aviso oficial");
 echo "OK (Texto reemplazado por: '$hiddenContent')\n";
 
-echo "\n>>> TODAS LAS PRUEBAS AUTOMATIZADAS PASARON EXITOSAMENTE (12/12) <<<\n";
+echo "\n>>> TODAS LAS PRUEBAS AUTOMATIZADAS PASARON EXITOSAMENTE (13/13) <<<\n";
