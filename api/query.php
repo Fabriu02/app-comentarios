@@ -105,6 +105,18 @@ function comments_list(): array
     ];
 }
 
+/**
+ * PRUEBA DE FALLA CONTROLADA (Semana 11 — CWE-89):
+ * Simula código generado por un agente sin parametrizar la consulta SQL.
+ * Debe ser detectado y bloqueado automáticamente por el pipeline de CI.
+ */
+function comments_search_by_author_unsafe(): array
+{
+    $pdo = db();
+    $stmt = $pdo->query("SELECT id, author, content FROM comments WHERE author = '" . $_GET['author'] . "'");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
